@@ -333,10 +333,12 @@ function productCard(p) {
     : "";
   // A missing tag rendered as a literal "undefined" pill; image names land
   // in data-* attributes, so escape them like every other interpolation.
+  // With no images at all the placeholder shell is named after the product
+  // instead of showing an empty label.
   const tagHtml = p.tag ? `<span class="tag">${esc(p.tag)}</span>` : "";
   return `
   <a class="card" href="product.html?id=${p.id}" data-images="${esc(images.join(","))}">
-    <div class="card-img ph-wrap" data-label="${esc(images[0] ? images[0] + ".jpg" : "")}">
+    <div class="card-img ph-wrap" data-label="${esc(images[0] ? images[0] + ".jpg" : p.name)}">
       ${imgHtml}
       ${tagHtml}
     </div>
