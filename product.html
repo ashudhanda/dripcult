@@ -53,7 +53,10 @@
     <div class="product-layout">
       <div class="gallery">
         <div class="gallery-main ph-wrap" id="galleryMain" data-label="Product image">
-          <img id="mainImg" src="" alt="Product image">
+          <!-- No src here: js/main.js sets it (setMain), and a product with
+               no images hides this img instead — an empty src used to fire
+               a request for the page URL itself / show a broken icon. -->
+          <img id="mainImg" alt="Product image">
         </div>
         <div class="thumbs" id="thumbs"></div>
       </div>
