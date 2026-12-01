@@ -220,7 +220,14 @@ function renderCart() {
   const wrap = document.getElementById("cartItems");
   const countEl = document.getElementById("cartCount");
   const totalEl = document.getElementById("cartTotal");
-  const count = cart.reduce((s, c) => s + c.qty, 0);
+  // Stale entries (product left the catalogue) are skipped from the item
+  // list below, but the count, checkout state and empty message used to
+  // count them — so a cart of only stale entries showed a badge count with
+  // an "empty" drawer and a live Checkout button. Derive all three from
+  // the entries that still resolve to a product. (The stale rows stay in
+  // storage until checkout purges them.)
+  const valid = cart.filter((c) => PRODUCTS.some((x) => x.id === c.id));
+  const count = valid.reduce((s, c) => s + c.qty, 0);
   // The count changed silently for screen readers; announce it so the
   // add/remove feedback is not visual-only.
   if (countEl) countEl.setAttribute("aria-live", "polite");
@@ -229,9 +236,9 @@ function renderCart() {
   // click. Disable it (CSS already dims :disabled buttons) and re-enable
   // it as soon as something is added.
   const checkoutBtn = document.getElementById("checkoutBtn");
-  if (checkoutBtn) checkoutBtn.disabled = !cart.length;
+  if (checkoutBtn) checkoutBtn.disabled = !valid.length;
 
-  if (!cart.length) {
+  if (!valid.length) {
     wrap.innerHTML = `<p class="cart-empty">Cart khali hai 👀<br>Kuch heat add karo!</p>`;
     totalEl.textContent = fmt(0);
     return;
