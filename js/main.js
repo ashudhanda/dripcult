@@ -243,10 +243,17 @@ function renderCart() {
       const p = PRODUCTS.find((x) => x.id === c.id);
       if (!p) return "";
       total += p.price * c.qty;
+      // A product with no images used to render "undefined.jpg" (broken img
+      // plus an empty placeholder label). Render the placeholder shell only,
+      // named after the product so the missing image is still identifiable.
+      const images = Array.isArray(p.images) ? p.images : [];
+      const imgHtml = images[0]
+        ? `<img src="${imgSrc(images[0])}" alt="${esc(p.name)}" onerror="imgFail(this)">`
+        : "";
       return `
       <div class="cart-item">
-        <div class="ci-img ph-wrap" data-label="">
-          <img src="${imgSrc(p.images[0])}" alt="${esc(p.name)}" onerror="imgFail(this)">
+        <div class="ci-img ph-wrap" data-label="${esc(p.name)}">
+          ${imgHtml}
         </div>
         <div>
           <h4>${esc(p.name)}</h4>
