@@ -216,6 +216,34 @@ function addToCart(id, size) {
   openCart(true);
 }
 
+// renderCart rebuilds the whole item list, so the button just clicked is
+// detached and focus falls back to <body> — a keyboard user pressing +/−
+// or Remove is dropped out of the drawer after every press. Put focus back
+// on the equivalent control: the same qty button (after a removal the item
+// now at that index owns it, so focus stays in the same position), else
+// the nearest surviving Remove button, else the drawer close button.
+function refocusCart(kind, i, delta) {
+  const wrap = document.getElementById("cartItems");
+  if (!wrap) return;
+  let target = null;
+  if (kind === "qty") {
+    target = [...wrap.querySelectorAll("[data-qty]")].find(
+      (b) => b.dataset.i === String(i) && b.dataset.qty === String(delta)
+    );
+  }
+  if (!target) {
+    // No qty button at that position (qty hit 0 on the last item, or
+    // Remove was pressed): focus the Remove button of the item now at
+    // that index, else the last remaining item's, else the close button.
+    const removes = [...wrap.querySelectorAll("[data-remove]")];
+    target =
+      removes.find((b) => +b.dataset.remove === i) ||
+      removes[removes.length - 1] ||
+      document.getElementById("cartClose");
+  }
+  if (target) target.focus();
+}
+
 function renderCart() {
   const wrap = document.getElementById("cartItems");
   const countEl = document.getElementById("cartCount");
@@ -280,15 +308,19 @@ function renderCart() {
   wrap.querySelectorAll("[data-qty]").forEach((b) =>
     b.addEventListener("click", () => {
       const i = +b.dataset.i;
-      cart[i].qty += +b.dataset.qty;
+      const delta = +b.dataset.qty;
+      cart[i].qty += delta;
       if (cart[i].qty <= 0) cart.splice(i, 1);
       saveCart();
+      refocusCart("qty", i, delta);
     })
   );
   wrap.querySelectorAll("[data-remove]").forEach((b) =>
     b.addEventListener("click", () => {
-      cart.splice(+b.dataset.remove, 1);
+      const i = +b.dataset.remove;
+      cart.splice(i, 1);
       saveCart();
+      refocusCart("remove", i, 0);
     })
   );
 }
