@@ -61,7 +61,9 @@ Navbar me right side ☀️ / 🌙 button — dark ↔ light. User ki choice loc
 - Fully mobile responsive (2-col grid, fullscreen menu, sticky add-to-cart bar)
 - GSAP hero entrance animation (scrolling native hai, koi smooth-scroll library nahi)
 - Cart (localStorage) + WhatsApp checkout — catalogue se hata diye gaye product ki stale cart entry checkout par purge ho jati hai (dead click nahi); khali cart par Checkout button disable rehta hai; cart count aur Checkout button sirf catalogue me maujood products ginte hain (stale entries badge/count nahi badhati)
-- Shop page filters (category-wise) — koi filter match na kare to "No products in this category yet." dikhta hai, catalogue khali ho to hi "No products yet."; filter aur size button groups labelled hain
+- Shop page filters (category-wise) — koi filter match na kare to "No products in this category yet." dikhta hai, catalogue khali ho to hi "No products yet."; filter aur size button groups labelled hain, filter buttons par static aria-pressed bhi hai (JS use sync rakhta hai)
+- Homepage "Shop By Category" tiles paanchon categories cover karte hain (tees, shirts, bottoms, hoodies, footwear); footer Shop list bhi wahi paanch dikhata hai
+- Cart drawer me qty +/− ya Remove dabane ke baad keyboard focus wahi rehta hai (re-render ke baad equivalent control par wapas); theme toggle button batata hai kis theme par switch hoga; product gallery zoom prefers-reduced-motion ka samman karta hai
 - Product page: 4-image gallery (active thumbnail `aria-current` se announce hota hai), size selector, WhatsApp order button; jis product ki koi image na ho uska gallery placeholder dikhata hai; gallery image ka src JS set karta hai; bina image wale product ka cart/card placeholder product ka naam dikhata hai
 - Cart drawer aur mobile menu layered overlays hain — Escape sirf upar wali layer band karta hai, aur body scroll lock dono me se koi ek khula ho to bhi bana rehta hai; band mobile menu tab order me nahi aata
 - Image missing ho toh graceful placeholder
