@@ -45,8 +45,13 @@ const rootEl = document.documentElement;
 
 function updateThemeIcons() {
   const dark = rootEl.getAttribute("data-theme") === "dark";
-  document.querySelectorAll("[data-theme-toggle] .t-icon").forEach((i) => {
-    i.textContent = dark ? "\u2600\ufe0f" : "\ud83c\udf19";
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    const icon = btn.querySelector(".t-icon");
+    if (icon) icon.textContent = dark ? "\u2600\ufe0f" : "\ud83c\udf19";
+    // The label used to stay "Toggle light/dark theme" in both states, so
+    // a screen reader never said which way the switch goes. Name the
+    // action: in dark mode the button switches to light, and vice versa.
+    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   });
   // The browser chrome colour stayed dark even in light mode; keep the
   // theme-color meta in sync so the address bar matches the theme.
