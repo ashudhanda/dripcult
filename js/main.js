@@ -16,6 +16,11 @@ function storageSet(key, value) {
   try { localStorage.setItem(key, value); } catch (e) { /* storage unavailable — keep in-memory state */ }
 }
 
+// Whether the visitor asked for reduced motion — read once up here (the
+// gallery zoom in setMain needs it long before the hero-animation block
+// at the bottom of the file runs).
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const fmt = (n) => "\u20b9" + n.toLocaleString("en-IN");
 // Product names/tags come from products.js, which the shop owner edits by
 // hand — a stray <, & or " in a name used to break the markup (or an
@@ -541,7 +546,9 @@ if (productPage) {
     mainImg.style.display = "";
     mainImg.src = imgSrc(name);
     mainImg.onerror = () => imgFail(mainImg);
-    if (window.gsap) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
+    // The zoom runs even for visitors who asked for reduced motion — the
+    // hero entrance above honours the preference but this one did not.
+    if (window.gsap && !reduceMotion) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
   }
 
   thumbs.innerHTML = galleryImages
@@ -652,8 +659,6 @@ document.querySelectorAll(".news-form").forEach((form) => {
 });
 
 /* ==================== ANIMATIONS (sirf hero entrance — scroll simple/native hai) ==================== */
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 if (!reduceMotion && window.gsap && document.querySelector(".hero-title")) {
   gsap.from(".hero-title span", { yPercent: 110, opacity: 0, duration: 1, stagger: 0.12, ease: "power4.out" });
   gsap.from(".hero-sub, .hero-cta", { y: 28, opacity: 0, duration: 0.8, delay: 0.45, stagger: 0.14, ease: "power3.out" });
