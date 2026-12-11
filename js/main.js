@@ -405,6 +405,9 @@ function productCard(p) {
 
 /* Hover par product ki 4 images auto-cycle hoti hai (1 image / second) */
 function attachCardCycler(scope) {
+  // Auto-cycling card images are motion too — visitors who asked for
+  // reduced motion (hero/gallery already honour it) get a static card.
+  if (reduceMotion) return;
   scope.querySelectorAll(".card[data-images]").forEach((card) => {
     const img = card.querySelector(".card-img img");
     const wrap = card.querySelector(".card-img");
@@ -426,8 +429,12 @@ function attachCardCycler(scope) {
       if (!img.complete || img.naturalWidth > 0) img.style.display = "";
     };
     card.addEventListener("mouseenter", () => {
-      // Baaki images preload, taki swap smooth ho
-      names.forEach((nm) => { const pre = new Image(); pre.src = imgSrc(nm); });
+      // Baaki images preload, taki swap smooth ho — once per card, not
+      // on every mouseenter (repeat hovers re-fetched the same images).
+      if (!card._preloaded) {
+        card._preloaded = true;
+        names.forEach((nm) => { const pre = new Image(); pre.src = imgSrc(nm); });
+      }
       clearInterval(timer);
       timer = setInterval(() => show((i + 1) % names.length), 1000);
       // Keep the id on the card so a grid re-render can stop it (see
