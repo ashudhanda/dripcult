@@ -644,8 +644,12 @@ if (productPage) {
     );
   document.getElementById("waBtn").href = waOrderUrl(selectedSize);
 
-  // Related products
-  const related = PRODUCTS.filter((x) => x.id !== p.id).slice(0, 6);
+  // Related products: same category first, then the rest of the
+  // catalogue — plain catalogue order showed tees under cargos.
+  const related = [
+    ...PRODUCTS.filter((x) => x.id !== p.id && x.category === p.category),
+    ...PRODUCTS.filter((x) => x.id !== p.id && x.category !== p.category),
+  ].slice(0, 6);
   const relatedRow = document.getElementById("relatedRow");
   relatedRow.innerHTML = related.map(productCard).join("");
   attachCardCycler(relatedRow);
