@@ -558,11 +558,13 @@ if (productPage) {
     if (window.gsap && !reduceMotion) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
   }
 
+  // Image names and size labels are hand-edited in products.js, so
+  // escape them like product names before interpolating into markup.
   thumbs.innerHTML = galleryImages
     .map(
       (name, i) => `
-    <button class="thumb ph-wrap${i === 0 ? " active" : ""}" data-name="${name}" data-label="${name}" aria-label="View image ${i + 1}" aria-current="${i === 0}">
-      <img src="${imgSrc(name)}" alt="" loading="lazy" onerror="imgFail(this)">
+    <button class="thumb ph-wrap${i === 0 ? " active" : ""}" data-name="${esc(name)}" data-label="${esc(name)}" aria-label="View image ${i + 1}" aria-current="${i === 0}">
+      <img src="${esc(imgSrc(name))}" alt="" loading="lazy" onerror="imgFail(this)">
     </button>`
     )
     .join("");
@@ -592,7 +594,7 @@ if (productPage) {
   // Sizes
   const sizesEl = document.getElementById("sizes");
   sizesEl.innerHTML = sizes
-    .map((s) => `<button class="size-btn${s === selectedSize ? " active" : ""}" data-size="${s}" aria-pressed="${s === selectedSize}">${s}</button>`)
+    .map((s) => `<button class="size-btn${s === selectedSize ? " active" : ""}" data-size="${esc(s)}" aria-pressed="${s === selectedSize}">${esc(s)}</button>`)
     .join("");
   // A product with no sizes used to leave two live "Add to Cart" buttons
   // that silently did nothing (addToCart rejects a null size). Disable
