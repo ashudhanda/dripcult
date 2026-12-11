@@ -519,9 +519,39 @@ if (shopGrid) {
 
 /* ==================== PRODUCT PAGE ==================== */
 const productPage = document.getElementById("productPage");
-if (productPage) {
-  const id = +(new URLSearchParams(location.search).get("id") || 1);
-  const p = PRODUCTS.find((x) => x.id === id) || PRODUCTS[0];
+// An explicit ?id= that matches nothing (stale/shared link, removed
+// product) used to silently render the first product — the visitor
+// could order the wrong item without ever seeing an error. Only a
+// missing id defaults to the first product; an unknown one gets a
+// not-found state with the buy actions disabled.
+const requestedId = productPage ? new URLSearchParams(location.search).get("id") : null;
+const product = productPage
+  ? PRODUCTS.find((x) => x.id === +requestedId) || (requestedId === null ? PRODUCTS[0] : undefined)
+  : undefined;
+if (productPage && !product) {
+  document.title = "Product not found — DRIPCULT";
+  document.getElementById("crumbName").textContent = "Not found";
+  document.getElementById("pName").textContent = "Product not found";
+  document.getElementById("pDesc").textContent =
+    "This product is no longer available. Browse the collection below.";
+  const mainWrap = document.getElementById("galleryMain");
+  mainWrap.classList.add("ph");
+  mainWrap.dataset.label = "Product not found";
+  document.getElementById("mainImg").style.display = "none";
+  document.getElementById("sizes").innerHTML = "<p>Sizes not available for this product yet.</p>";
+  for (const btnId of ["addBtn", "stickyAdd"]) {
+    const btn = document.getElementById(btnId);
+    if (btn) { btn.disabled = true; btn.title = "Product not found"; }
+  }
+  const waBtn = document.getElementById("waBtn");
+  waBtn.href = "shop.html";
+  waBtn.removeAttribute("target");
+  waBtn.textContent = "Back to Shop";
+  const relatedRow = document.getElementById("relatedRow");
+  relatedRow.innerHTML = PRODUCTS.slice(0, 6).map(productCard).join("");
+  attachCardCycler(relatedRow);
+} else if (productPage) {
+  const p = product;
   // A product with no sizes array used to throw on p.sizes[1] and kill the
   // whole product page (gallery, related products included). Treat a
   // missing/empty sizes list as "no size to pick" — addToCart already
