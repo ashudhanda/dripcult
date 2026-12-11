@@ -653,10 +653,16 @@ if (productPage) {
 document.querySelectorAll(".news-form").forEach((form) => {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    // The button disables itself, but Enter in the email field still
+    // re-submits the form — each press appended another confirmation
+    // note. Guard on the form and disable the input too.
+    if (form.dataset.done) return;
+    form.dataset.done = "1";
     const btn = form.querySelector("button");
     const input = form.querySelector("input");
     btn.textContent = "Subscribed ✓";
     btn.disabled = true;
+    input.disabled = true;
     // The button text change is not announced to screen readers; add a
     // live-region confirmation so the success is spoken, not just seen.
     const note = document.createElement("p");
