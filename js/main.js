@@ -293,8 +293,10 @@ function renderCart() {
       // named after the product so the missing image is still identifiable.
       const images = Array.isArray(p.images) ? p.images : [];
       const imgHtml = images[0]
-        ? `<img src="${imgSrc(images[0])}" alt="${esc(p.name)}" onerror="imgFail(this)">`
+        ? `<img src="${esc(imgSrc(images[0]))}" alt="${esc(p.name)}" onerror="imgFail(this)">`
         : "";
+      // c.size comes from localStorage, not products.js — a hand-edited
+      // value with < or " used to inject markup into the drawer.
       return `
       <div class="cart-item">
         <div class="ci-img ph-wrap" data-label="${esc(p.name)}">
@@ -302,7 +304,7 @@ function renderCart() {
         </div>
         <div>
           <h4>${esc(p.name)}</h4>
-          <p class="ci-meta">Size: ${c.size} · ${fmt(p.price)}</p>
+          <p class="ci-meta">Size: ${esc(c.size)} · ${fmt(p.price)}</p>
           <div class="qty-row">
             <button class="qty-btn" data-qty="-1" data-i="${i}" aria-label="Decrease quantity of ${esc(p.name)}">−</button>
             <span>${c.qty}</span>
