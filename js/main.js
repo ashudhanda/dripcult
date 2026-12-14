@@ -379,8 +379,10 @@ function productCard(p) {
   // A product with no images used to render "undefined.jpg" (broken img
   // plus a wrong placeholder label). Render the placeholder shell only.
   const images = Array.isArray(p.images) ? p.images : [];
+  // The cart drawer escapes its image src; the card did not, so an image
+  // name containing a quote broke out of the src attribute here.
   const imgHtml = images[0]
-    ? `<img src="${imgSrc(images[0])}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">`
+    ? `<img src="${esc(imgSrc(images[0]))}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">`
     : "";
   // A missing tag rendered as a literal "undefined" pill; image names land
   // in data-* attributes, so escape them like every other interpolation.
@@ -388,7 +390,7 @@ function productCard(p) {
   // instead of showing an empty label.
   const tagHtml = p.tag ? `<span class="tag">${esc(p.tag)}</span>` : "";
   return `
-  <a class="card" href="product.html?id=${p.id}" data-images="${esc(images.join(","))}">
+  <a class="card" href="product.html?id=${encodeURIComponent(p.id)}" data-images="${esc(images.join(","))}">
     <div class="card-img ph-wrap" data-label="${esc(images[0] ? images[0] + ".jpg" : p.name)}">
       ${imgHtml}
       ${tagHtml}
