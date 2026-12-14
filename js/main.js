@@ -211,6 +211,14 @@ try {
     : [];
 } catch (e) { cart = []; }
 
+// A cart entry is only orderable while its product AND size are still in
+// the catalogue: a size removed from products.js used to stay in the
+// drawer, the badge count and the WhatsApp order at full price.
+function cartEntryProduct(c) {
+  const p = PRODUCTS.find((x) => x.id === c.id);
+  return p && Array.isArray(p.sizes) && p.sizes.includes(c.size) ? p : null;
+}
+
 function saveCart() {
   storageSet("dripcult_cart", JSON.stringify(cart));
   renderCart();
@@ -266,7 +274,7 @@ function renderCart() {
   // an "empty" drawer and a live Checkout button. Derive all three from
   // the entries that still resolve to a product. (The stale rows stay in
   // storage until checkout purges them.)
-  const valid = cart.filter((c) => PRODUCTS.some((x) => x.id === c.id));
+  const valid = cart.filter((c) => cartEntryProduct(c));
   const count = valid.reduce((s, c) => s + c.qty, 0);
   // The count changed silently for screen readers; announce it so the
   // add/remove feedback is not visual-only.
@@ -287,7 +295,7 @@ function renderCart() {
   let total = 0;
   wrap.innerHTML = cart
     .map((c, i) => {
-      const p = PRODUCTS.find((x) => x.id === c.id);
+      const p = cartEntryProduct(c);
       if (!p) return "";
       total += p.price * c.qty;
       // A product with no images used to render "undefined.jpg" (broken img
@@ -346,7 +354,7 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
   // without this guard a stale cart entry crashed checkout on p.price.
   const lines = cart
     .map((c) => {
-      const p = PRODUCTS.find((x) => x.id === c.id);
+      const p = cartEntryProduct(c);
       if (!p) return null;
       total += p.price * c.qty;
       return `• ${p.name} (${c.size}) x${c.qty} — ${fmt(p.price * c.qty)}`;
@@ -356,7 +364,7 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
     // Every entry is stale (its product left the catalogue): drop them
     // so the next click is not another dead one, and re-render to show
     // the empty cart instead of leaving the dead entries in place.
-    cart = cart.filter((c) => PRODUCTS.some((x) => x.id === c.id));
+    cart = cart.filter((c) => cartEntryProduct(c));
     saveCart();
     return;
   }
