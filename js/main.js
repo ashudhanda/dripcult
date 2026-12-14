@@ -21,7 +21,9 @@ function storageSet(key, value) {
 // at the bottom of the file runs).
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const fmt = (n) => "\u20b9" + n.toLocaleString("en-IN");
+// A missing or non-numeric price in products.js used to render "\u20b9NaN"
+// on the card, product page and cart total; fall back to \u20b90 instead.
+const fmt = (n) => "\u20b9" + (Number.isFinite(Number(n)) ? Number(n) : 0).toLocaleString("en-IN");
 // Product names/tags come from products.js, which the shop owner edits by
 // hand — a stray <, & or " in a name used to break the markup (or an
 // attribute) wherever it was interpolated into innerHTML. Escape for both
