@@ -440,7 +440,7 @@ function attachCardCycler(scope) {
       // imgFail re-hides it if the load errors.
       if (!img.complete || img.naturalWidth > 0) img.style.display = "";
     };
-    card.addEventListener("mouseenter", () => {
+    const startCycler = () => {
       // Baaki images preload, taki swap smooth ho — once per card, not
       // on every mouseenter (repeat hovers re-fetched the same images).
       if (!card._preloaded) {
@@ -453,13 +453,19 @@ function attachCardCycler(scope) {
       // clearCardCyclers): without this the interval keeps firing on a
       // detached card after a filter swap.
       card._cyclerTimer = timer;
-    });
-    card.addEventListener("mouseleave", () => {
+    };
+    const stopCycler = () => {
       clearInterval(timer);
       timer = null;
       card._cyclerTimer = null;
       show(0);
-    });
+    };
+    card.addEventListener("mouseenter", startCycler);
+    card.addEventListener("mouseleave", stopCycler);
+    // Keyboard parity: tabbing onto a card cycles its images just like
+    // hovering does, and tabbing away resets to the front image.
+    card.addEventListener("focusin", startCycler);
+    card.addEventListener("focusout", stopCycler);
   });
 }
 
