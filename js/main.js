@@ -208,6 +208,15 @@ try {
     ? stored
         .filter((c) => c && Number.isFinite(c.qty))
         .map((c) => ({ ...c, qty: Math.max(1, Math.floor(c.qty)) }))
+        // Merge duplicate rows for the same product+size: addToCart never
+        // creates them, but a hand-edited cart can hold two rows for one
+        // item, which rendered as two drawer lines and two order lines.
+        .reduce((acc, c) => {
+          const found = acc.find((x) => x.id === c.id && x.size === c.size);
+          if (found) found.qty += c.qty;
+          else acc.push(c);
+          return acc;
+        }, [])
     : [];
 } catch (e) { cart = []; }
 
