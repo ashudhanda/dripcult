@@ -429,8 +429,12 @@ function productCard(p) {
   // With no images at all the placeholder shell is named after the product
   // instead of showing an empty label.
   const tagHtml = p.tag ? `<span class="tag">${esc(p.tag)}</span>` : "";
+  // The image list rides in data-images for the hover cycler. It used to
+  // be comma-joined, so an image name containing a comma split into two
+  // bogus names and the cycler swapped to broken images. JSON survives
+  // any filename; esc() makes it attribute-safe.
   return `
-  <a class="card" href="product.html?id=${encodeURIComponent(p.id)}" data-images="${esc(images.join(","))}">
+  <a class="card" href="product.html?id=${encodeURIComponent(p.id)}" data-images="${esc(JSON.stringify(images))}">
     <div class="card-img ph-wrap" data-label="${esc(images[0] ? images[0] + ".jpg" : p.name)}">
       ${imgHtml}
       ${tagHtml}
@@ -454,7 +458,12 @@ function attachCardCycler(scope) {
     const img = card.querySelector(".card-img img");
     const wrap = card.querySelector(".card-img");
     if (!img || !wrap) return;
-    const names = card.dataset.images.split(",");
+    // productCard stores the list as JSON (comma-joining broke on image
+    // names containing a comma); fall back to the old split if a card
+    // ever carries the legacy format.
+    let names;
+    try { names = JSON.parse(card.dataset.images); } catch (e) { names = card.dataset.images.split(","); }
+    if (!Array.isArray(names)) names = [];
     if (names.length < 2) return;
     let i = 0;
     let timer = null;
