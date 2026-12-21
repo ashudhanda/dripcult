@@ -9,6 +9,9 @@
 // fit = product page ke "Fabric & Fit" section me dikhne wala note — har
 // product ka apna likho, generic "Model is wearing size M" sab pe galat padta hai
 // (footwear pe UK size hota hai, bottoms pe waist size).
+// id har product ka UNIQUE hona chahiye — duplicate id wala product apne
+// card se galat product page kholega (neeche warnDuplicateIds console me
+// warning deta hai agar id repeat ho jaye).
 // ============================================
 
 const PRODUCTS = [
@@ -109,3 +112,25 @@ const PRODUCTS = [
     sizes: ["S", "M", "L", "XL", "XXL"]
   }
 ];
+
+// Duplicate ids are silent and nasty: every card links by id, and the
+// product page and cart resolve an id to the FIRST match — so a repeated
+// id makes the second product open (and order) the first one. Warn in
+// the console at load so the mistake is caught while editing, not after
+// a customer orders the wrong item.
+function warnDuplicateIds() {
+  const seen = new Set();
+  const dupes = new Set();
+  for (const p of PRODUCTS) {
+    if (seen.has(p.id)) dupes.add(p.id);
+    seen.add(p.id);
+  }
+  if (dupes.size) {
+    console.warn(
+      "DRIPCULT: duplicate product id(s) in js/products.js: " +
+        [...dupes].join(", ") +
+        " — har product ka id unique rakho, warna card galat product kholega."
+    );
+  }
+}
+warnDuplicateIds();
