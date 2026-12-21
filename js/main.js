@@ -198,8 +198,13 @@ document.addEventListener("keydown", (e) => {
 });
 // The drawer is a modal (aria-modal="true") but Tab could still leave it
 // and wander the page behind it — focus moved in on open, but nothing kept
-// it there. Trap Tab inside the drawer while it is open.
-cartDrawer.addEventListener("keydown", (e) => {
+// it there. Trap Tab inside the drawer while it is open. The listener
+// lives on the document, not the drawer: clicking a non-focusable part of
+// the drawer drops focus to <body>, and a drawer-level listener never
+// sees that Tab — the next press walked the page behind the modal. When
+// focus is outside the drawer, pull it back to the first (or, with
+// Shift, the last) control instead of letting it escape.
+document.addEventListener("keydown", (e) => {
   if (e.key !== "Tab" || !cartDrawer.classList.contains("open")) return;
   const focusables = [...cartDrawer.querySelectorAll(
     "button, a[href], input, [tabindex]:not([tabindex='-1'])"
@@ -207,7 +212,10 @@ cartDrawer.addEventListener("keydown", (e) => {
   if (!focusables.length) return;
   const first = focusables[0];
   const last = focusables[focusables.length - 1];
-  if (e.shiftKey && document.activeElement === first) {
+  if (!focusables.includes(document.activeElement)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  } else if (e.shiftKey && document.activeElement === first) {
     e.preventDefault();
     last.focus();
   } else if (!e.shiftKey && document.activeElement === last) {
