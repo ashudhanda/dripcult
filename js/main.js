@@ -251,10 +251,16 @@ try {
 
 // A cart entry is only orderable while its product AND size are still in
 // the catalogue: a size removed from products.js used to stay in the
-// drawer, the badge count and the WhatsApp order at full price.
+// drawer, the badge count and the WhatsApp order at full price. Sizes are
+// compared as strings: the size buttons report dataset.size (always a
+// string), so a catalogue written with numeric sizes (28 instead of "28")
+// made every size unorderable after the first button click.
+function sizeInCatalogue(p, size) {
+  return Array.isArray(p.sizes) && p.sizes.some((s) => String(s) === String(size));
+}
 function cartEntryProduct(c) {
   const p = PRODUCTS.find((x) => x.id === c.id);
-  return p && Array.isArray(p.sizes) && p.sizes.includes(c.size) ? p : null;
+  return p && sizeInCatalogue(p, c.size) ? p : null;
 }
 
 function saveCart() {
@@ -266,7 +272,7 @@ function addToCart(id, size) {
   // Ignore unknown products/sizes instead of creating a dead cart entry
   // that renderCart and checkout would silently skip.
   const product = PRODUCTS.find((x) => x.id === id);
-  if (!product || !Array.isArray(product.sizes) || !product.sizes.includes(size)) return;
+  if (!product || !sizeInCatalogue(product, size)) return;
   const found = cart.find((c) => c.id === id && c.size === size);
   if (found) found.qty += 1;
   else cart.push({ id, size, qty: 1 });
@@ -631,7 +637,13 @@ if (productPage && !product) {
   // whole product page (gallery, related products included). Treat a
   // missing/empty sizes list as "no size to pick" — addToCart already
   // rejects a null size, and the WhatsApp link falls back to a generic order.
-  const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+  // Normalise to trimmed unique strings: a duplicated size rendered two
+  // buttons both marked selected, a blank one rendered an empty button,
+  // and numeric sizes (28) never matched the string dataset.size reports
+  // back on click.
+  const sizes = [...new Set(
+    (Array.isArray(p.sizes) ? p.sizes : []).map((s) => String(s).trim()).filter(Boolean)
+  )];
   let selectedSize = sizes[1] || sizes[0] || null;
 
   document.title = `${p.name} — DRIPCULT`;
