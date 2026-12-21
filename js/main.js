@@ -47,7 +47,11 @@ const esc = (v) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-const imgSrc = (name) => `images/products/${name}.jpg`;
+// Image names are hand-edited in products.js; a name with a space, # or ?
+// used to produce a broken URL (the # turned the rest into a fragment).
+// Encode each path segment so such names still load.
+const imgSrc = (name) =>
+  "images/products/" + String(name).split("/").map(encodeURIComponent).join("/") + ".jpg";
 // A missing or zero MRP used to produce NaN/Infinity in the "% off" badge,
 // and a price above MRP produced a negative discount. Clamp to a sane 0-100.
 // A non-numeric MRP ("abc") slipped past the old `p.mrp <= 0` check (NaN
