@@ -37,13 +37,14 @@ Har product ki 4 images, naming EXACT ye honi chahiye:
 
 ## ➕ Naya product kaise add kare
 
-1. `js/products.js` me `PRODUCTS` array me ek entry add karo — `id` unique hona chahiye.
+1. `js/products.js` me `PRODUCTS` array me ek entry add karo — `id` unique hona chahiye. Galti se id repeat ho jaye to browser console me warning aati hai (duplicate id wala card galat product kholta hai, isliye warning ko ignore mat karo).
 2. `category` in me se ek ho: `tshirts`, `shirts`, `bottoms`, `hoodies`, `footwear` — shop filters se match karta hai, warna product sirf "All" me dikhega.
 3. `images/products/` me uski 4 images daalo: `<id>-front.jpg`, `<id>-back.jpg`, `<id>-model-front.jpg`, `<id>-model-back.jpg`.
-4. `sizes` zaroor do — tees/shirts/hoodies ke liye `S`–`XXL`, bottoms ke liye waist `28`–`36`, footwear ke liye `UK 6`–`UK 10`. Agar kisi product ki sizes list khaali ho to product page ke dono "Add to Cart" button disable ho jate hain (sizes aane par wapas enable).
+4. `sizes` zaroor do — tees/shirts/hoodies ke liye `S`–`XXL`, bottoms ke liye waist `28`–`36`, footwear ke liye `UK 6`–`UK 10`. Sizes string me likho (`"28"`); number me likh diye to bhi site unhe string maan kar order kar leti hai, aur duplicate/blank size apne aap hat jata hai. Agar kisi product ki sizes list khaali ho to product page ke dono "Add to Cart" button disable ho jate hain (sizes aane par wapas enable).
 5. `fit` me us product ka fit note likho — product page ka "Fabric & Fit" section yahi dikhata hai.
 6. Shop page ka piece count aur discount badge apne aap update ho jate hain — kuch hard-code nahi karna.
-7. Naam/tag me `<`, `&` ya `"` ho to bhi safe hai — `js/main.js` unhe HTML me daalne se pehle escape karta hai.
+7. Naam/tag me `<`, `&` ya `"` ho to bhi safe hai — `js/main.js` unhe HTML me daalne se pehle escape karta hai. Image ke naam me space ya `#` ho to bhi URL encode ho jata hai, aur comma wala naam bhi card cycler ko confuse nahi karta.
+8. Price/MRP galti se negative ya text likh diya to site use ₹0 maan leti hai — total kabhi negative nahi hoga aur discount badge 0–100% ke andar rehta hai.
 
 ## ⚙️ Customize karna
 
@@ -65,12 +66,13 @@ Navbar me right side ☀️ / 🌙 button — dark ↔ light. User ki choice loc
 - Homepage "Shop By Category" tiles paanchon categories cover karte hain (tees, shirts, bottoms, hoodies, footwear); footer Shop list bhi wahi paanch dikhata hai
 - Cart drawer me qty +/− ya Remove dabane ke baad keyboard focus wahi rehta hai (re-render ke baad equivalent control par wapas); theme toggle button batata hai kis theme par switch hoga; product gallery zoom prefers-reduced-motion ka samman karta hai
 - Product page: 4-image gallery (active thumbnail `aria-current` se announce hota hai), size selector, WhatsApp order button; jis product ki koi image na ho uska gallery placeholder dikhata hai; gallery image ka src JS set karta hai; bina image wale product ka cart/card placeholder product ka naam dikhata hai
-- Cart drawer aur mobile menu layered overlays hain — Escape sirf upar wali layer band karta hai, aur body scroll lock dono me se koi ek khula ho to bhi bana rehta hai; band mobile menu tab order me nahi aata
+- Cart drawer aur mobile menu layered overlays hain — Escape sirf upar wali layer band karta hai, aur body scroll lock dono me se koi ek khula ho to bhi bana rehta hai; band mobile menu tab order me nahi aata. Khula cart drawer Tab ko apne andar hi rakhta hai — drawer ke khaali hisse par click karke focus page par gir jaye to bhi Tab wapas drawer me aa jata hai
+- Card par hover ya keyboard focus — dono image cycle chalate hain, aur ek ke hatne se dusra band nahi hota
 - Image missing ho toh graceful placeholder
 
 ## 🔗 Shop filters (deep links)
 
-Shop page ko pre-filtered khola ja sakta hai: `shop.html?cat=tshirts` (ya `shirts`, `bottoms`, `hoodies`, `footwear`). Category ki value `js/products.js` ke `category` field se match karni chahiye; koi galat/unknown value ho to page "All" dikhata hai.
+Shop page ko pre-filtered khola ja sakta hai: `shop.html?cat=tshirts` (ya `shirts`, `bottoms`, `hoodies`, `footwear`). `shop.html?cat=new` sirf "New Drop" tag wale products dikhata hai — navbar ka New Drop link yahi use karta hai. Category ki value `js/products.js` ke `category` field se match karni chahiye; koi galat/unknown value ho to page "All" dikhata hai.
 
 ## 🌐 Deploy (FREE)
 
