@@ -21,9 +21,22 @@ function storageSet(key, value) {
 // at the bottom of the file runs).
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// A missing or non-numeric price in products.js used to render "\u20b9NaN"
-// on the card, product page and cart total; fall back to \u20b90 instead.
-const fmt = (n) => "\u20b9" + (Number.isFinite(Number(n)) ? Number(n) : 0).toLocaleString("en-IN");
+// A missing or non-numeric price in products.js used to render "₹NaN"
+// on the card, product page and cart total; fall back to ₹0 instead.
+// A negative price (hand-edit typo) rendered "₹-500" and subtracted
+// from the cart total, so clamp at 0 too.
+const fmt = (n) => "₹" + (Number.isFinite(Number(n)) ? Math.max(0, Number(n)) : 0).toLocaleString("en-IN");
+// Sanitised price/MRP for arithmetic: fmt() only fixes the display, so
+// totals and discount math need the same treatment or a negative or
+// non-numeric catalogue value still leaks into the sums.
+const priceOf = (p) => {
+  const n = Number(p && p.price);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+const mrpOf = (p) => {
+  const n = Number(p && p.mrp);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
 // Product names/tags come from products.js, which the shop owner edits by
 // hand — a stray <, & or " in a name used to break the markup (or an
 // attribute) wherever it was interpolated into innerHTML. Escape for both
@@ -37,9 +50,13 @@ const esc = (v) =>
 const imgSrc = (name) => `images/products/${name}.jpg`;
 // A missing or zero MRP used to produce NaN/Infinity in the "% off" badge,
 // and a price above MRP produced a negative discount. Clamp to a sane 0-100.
+// A non-numeric MRP ("abc") slipped past the old `p.mrp <= 0` check (NaN
+// comparisons are false) and rendered "NaN% off"; a negative price pushed
+// the badge past 100%. Both go through the sanitisers now.
 const offPct = (p) => {
-  if (!p.mrp || p.mrp <= 0) return 0;
-  return Math.max(0, Math.round((1 - p.price / p.mrp) * 100));
+  const mrp = mrpOf(p);
+  if (!mrp) return 0;
+  return Math.min(100, Math.max(0, Math.round((1 - priceOf(p) / mrp) * 100)));
 };
 
 /* ==================== THEME TOGGLE ==================== */
@@ -306,7 +323,7 @@ function renderCart() {
     .map((c, i) => {
       const p = cartEntryProduct(c);
       if (!p) return "";
-      total += p.price * c.qty;
+      total += priceOf(p) * c.qty;
       // A product with no images used to render "undefined.jpg" (broken img
       // plus an empty placeholder label). Render the placeholder shell only,
       // named after the product so the missing image is still identifiable.
@@ -365,8 +382,8 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
     .map((c) => {
       const p = cartEntryProduct(c);
       if (!p) return null;
-      total += p.price * c.qty;
-      return `• ${p.name} (${c.size}) x${c.qty} — ${fmt(p.price * c.qty)}`;
+      total += priceOf(p) * c.qty;
+      return `• ${p.name} (${c.size}) x${c.qty} — ${fmt(priceOf(p) * c.qty)}`;
     })
     .filter(Boolean);
   if (!lines.length) {
@@ -391,7 +408,7 @@ renderCart();
 function productCard(p) {
   // Only show the struck-through MRP and "% off" when there is a real
   // discount — a missing MRP used to render as "₹NaN" with "0% off".
-  const hasDiscount = p.mrp && p.mrp > p.price;
+  const hasDiscount = mrpOf(p) > priceOf(p);
   const discountHtml = hasDiscount
     ? `<s class="mrp">${fmt(p.mrp)}</s><span class="off">${offPct(p)}% off</span>`
     : "";
@@ -593,7 +610,7 @@ if (productPage && !product) {
   // screen readers the actual product name instead.
   document.getElementById("mainImg").alt = p.name;
   document.getElementById("pPrice").textContent = fmt(p.price);
-  const hasDiscount = p.mrp && p.mrp > p.price;
+  const hasDiscount = mrpOf(p) > priceOf(p);
   document.getElementById("pMrp").textContent = hasDiscount ? fmt(p.mrp) : "";
   document.getElementById("pOff").textContent = hasDiscount ? offPct(p) + "% off" : "";
   document.getElementById("pDesc").textContent = p.desc;
