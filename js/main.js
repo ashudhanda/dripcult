@@ -467,6 +467,12 @@ function attachCardCycler(scope) {
     if (names.length < 2) return;
     let i = 0;
     let timer = null;
+    // Hover and keyboard focus both drive the cycler, but each used to
+    // stop it outright: mouseleave reset the card even while it still
+    // held keyboard focus (and focusout did the same mid-hover). Track
+    // the two independently and stop only when neither is active.
+    let hovered = false;
+    let focused = false;
     const show = (n) => {
       i = n;
       wrap.classList.remove("ph");
@@ -480,13 +486,13 @@ function attachCardCycler(scope) {
       if (!img.complete || img.naturalWidth > 0) img.style.display = "";
     };
     const startCycler = () => {
+      if (timer) return;
       // Baaki images preload, taki swap smooth ho — once per card, not
       // on every mouseenter (repeat hovers re-fetched the same images).
       if (!card._preloaded) {
         card._preloaded = true;
         names.forEach((nm) => { const pre = new Image(); pre.src = imgSrc(nm); });
       }
-      clearInterval(timer);
       timer = setInterval(() => show((i + 1) % names.length), 1000);
       // Keep the id on the card so a grid re-render can stop it (see
       // clearCardCyclers): without this the interval keeps firing on a
@@ -499,12 +505,16 @@ function attachCardCycler(scope) {
       card._cyclerTimer = null;
       show(0);
     };
-    card.addEventListener("mouseenter", startCycler);
-    card.addEventListener("mouseleave", stopCycler);
+    const syncCycler = () => {
+      if (hovered || focused) startCycler();
+      else if (timer) stopCycler();
+    };
+    card.addEventListener("mouseenter", () => { hovered = true; syncCycler(); });
+    card.addEventListener("mouseleave", () => { hovered = false; syncCycler(); });
     // Keyboard parity: tabbing onto a card cycles its images just like
     // hovering does, and tabbing away resets to the front image.
-    card.addEventListener("focusin", startCycler);
-    card.addEventListener("focusout", stopCycler);
+    card.addEventListener("focusin", () => { focused = true; syncCycler(); });
+    card.addEventListener("focusout", () => { focused = false; syncCycler(); });
   });
 }
 
