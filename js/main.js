@@ -52,6 +52,13 @@ const esc = (v) =>
 // Encode each path segment so such names still load.
 const imgSrc = (name) =>
   "images/products/" + String(name).split("/").map(encodeURIComponent).join("/") + ".jpg";
+// A blank or non-string entry in a product's images list (trailing comma
+// habits, a stray null) used to render a broken ".jpg"/"null.jpg" image
+// instead of the placeholder. Keep only real names, trimmed.
+const cleanImages = (p) =>
+  (Array.isArray(p && p.images) ? p.images : [])
+    .filter((n) => typeof n === "string" && n.trim())
+    .map((n) => n.trim());
 // A missing or zero MRP used to produce NaN/Infinity in the "% off" badge,
 // and a price above MRP produced a negative discount. Clamp to a sane 0-100.
 // A non-numeric MRP ("abc") slipped past the old `p.mrp <= 0` check (NaN
@@ -353,7 +360,7 @@ function renderCart() {
       // A product with no images used to render "undefined.jpg" (broken img
       // plus an empty placeholder label). Render the placeholder shell only,
       // named after the product so the missing image is still identifiable.
-      const images = Array.isArray(p.images) ? p.images : [];
+      const images = cleanImages(p);
       const imgHtml = images[0]
         ? `<img src="${esc(imgSrc(images[0]))}" alt="${esc(p.name)}" onerror="imgFail(this)">`
         : "";
@@ -440,7 +447,7 @@ function productCard(p) {
     : "";
   // A product with no images used to render "undefined.jpg" (broken img
   // plus a wrong placeholder label). Render the placeholder shell only.
-  const images = Array.isArray(p.images) ? p.images : [];
+  const images = cleanImages(p);
   // The cart drawer escapes its image src; the card did not, so an image
   // name containing a quote broke out of the src attribute here.
   const imgHtml = images[0]
@@ -677,7 +684,7 @@ if (productPage && !product) {
   const mainImg = document.getElementById("mainImg");
   const mainWrap = document.getElementById("galleryMain");
   const thumbs = document.getElementById("thumbs");
-  const galleryImages = Array.isArray(p.images) ? p.images : [];
+  const galleryImages = cleanImages(p);
 
   function setMain(name) {
     mainWrap.classList.remove("ph");
