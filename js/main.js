@@ -25,17 +25,21 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 // on the card, product page and cart total; fall back to ₹0 instead.
 // A negative price (hand-edit typo) rendered "₹-500" and subtracted
 // from the cart total, so clamp at 0 too.
-const fmt = (n) => "₹" + (Number.isFinite(Number(n)) ? Math.max(0, Number(n)) : 0).toLocaleString("en-IN");
+// Prices are whole rupees: a decimal price (799.50) used to display as
+// "₹799.5" and float addition leaked paise artifacts into cart totals
+// and the WhatsApp order. Round once, in both display and arithmetic,
+// so the card, the drawer and the order message always agree.
+const fmt = (n) => "₹" + (Number.isFinite(Number(n)) ? Math.max(0, Math.round(Number(n))) : 0).toLocaleString("en-IN");
 // Sanitised price/MRP for arithmetic: fmt() only fixes the display, so
 // totals and discount math need the same treatment or a negative or
 // non-numeric catalogue value still leaks into the sums.
 const priceOf = (p) => {
   const n = Number(p && p.price);
-  return Number.isFinite(n) && n > 0 ? n : 0;
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
 };
 const mrpOf = (p) => {
   const n = Number(p && p.mrp);
-  return Number.isFinite(n) && n > 0 ? n : 0;
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
 };
 // Product names/tags come from products.js, which the shop owner edits by
 // hand — a stray <, & or " in a name used to break the markup (or an
