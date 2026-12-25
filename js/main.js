@@ -237,6 +237,9 @@ document.addEventListener("keydown", (e) => {
 
 /* ==================== CART LOGIC ==================== */
 let cart = [];
+// Wrapped in a function so the cross-tab/bfcache sync below can re-read
+// storage through exactly the same normalisation as the first load.
+function loadCart() {
 try {
   const stored = JSON.parse(storageGet("dripcult_cart") || "[]");
   // Valid JSON is not necessarily a cart: a hand-edited or foreign value
@@ -262,6 +265,31 @@ try {
         }, [])
     : [];
 } catch (e) { cart = []; }
+}
+loadCart();
+
+// Two open tabs each held their own cart copy: adding in one tab left
+// the other stale, and its next add overwrote the first tab's items.
+// Same for the theme, and for a page restored from the back/forward
+// cache after the cart changed elsewhere. Re-read storage on both
+// signals; renderCart/updateThemeIcons make the change visible.
+window.addEventListener("storage", (e) => {
+  if (e.key === "dripcult_cart") { loadCart(); renderCart(); }
+  if (e.key === "theme" && (e.newValue === "dark" || e.newValue === "light")) {
+    rootEl.setAttribute("data-theme", e.newValue);
+    updateThemeIcons();
+  }
+});
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  loadCart();
+  renderCart();
+  const t = storageGet("theme");
+  if (t === "dark" || t === "light") {
+    rootEl.setAttribute("data-theme", t);
+    updateThemeIcons();
+  }
+});
 
 // A cart entry is only orderable while its product AND size are still in
 // the catalogue: a size removed from products.js used to stay in the
