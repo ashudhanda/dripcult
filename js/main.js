@@ -568,11 +568,15 @@ if (featuredRow) {
 const shopGrid = document.getElementById("shopGrid");
 if (shopGrid) {
   const renderGrid = (filter) => {
+    // Category/tag are hand-typed in products.js: compare trimmed and
+    // case-insensitively so "Tshirts" or " tshirts " still lands in its
+    // filter instead of only ever showing under All.
+    const norm = (v) => String(v == null ? "" : v).trim().toLowerCase();
     // "new" is a tag filter, not a category: show products tagged New Drop.
     const list =
       filter === "all" ? PRODUCTS
-      : filter === "new" ? PRODUCTS.filter((p) => p.tag === "New Drop")
-      : PRODUCTS.filter((p) => p.category === filter);
+      : filter === "new" ? PRODUCTS.filter((p) => norm(p.tag) === "new drop")
+      : PRODUCTS.filter((p) => norm(p.category) === filter);
     clearCardCyclers(shopGrid);
     // An empty filtered list used to claim "No products yet." — wrong when
     // the catalogue has products and only this filter matches none.
@@ -778,9 +782,12 @@ if (productPage && !product) {
 
   // Related products: same category first, then the rest of the
   // catalogue — plain catalogue order showed tees under cargos.
+  const sameCat = (x) =>
+    String(x.category == null ? "" : x.category).trim().toLowerCase() ===
+    String(p.category == null ? "" : p.category).trim().toLowerCase();
   const related = [
-    ...PRODUCTS.filter((x) => x.id !== p.id && x.category === p.category),
-    ...PRODUCTS.filter((x) => x.id !== p.id && x.category !== p.category),
+    ...PRODUCTS.filter((x) => x.id !== p.id && sameCat(x)),
+    ...PRODUCTS.filter((x) => x.id !== p.id && !sameCat(x)),
   ].slice(0, 6);
   const relatedRow = document.getElementById("relatedRow");
   relatedRow.innerHTML = related.map(productCard).join("");
