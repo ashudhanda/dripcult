@@ -339,10 +339,18 @@ function renderCart() {
   // storage until checkout purges them.)
   const valid = cart.filter((c) => cartEntryProduct(c));
   const count = valid.reduce((s, c) => s + c.qty, 0);
-  // The count changed silently for screen readers; announce it so the
-  // add/remove feedback is not visual-only.
-  if (countEl) countEl.setAttribute("aria-live", "polite");
   if (countEl) countEl.textContent = count;
+  // The count badge sits inside a button whose aria-label ("Open cart")
+  // overrides its contents, so screen readers never heard the count —
+  // and an aria-live region inside a labelled button is not announced
+  // either. Put the count in the label itself.
+  const cartBtn = document.getElementById("cartBtn");
+  if (cartBtn) {
+    cartBtn.setAttribute(
+      "aria-label",
+      count ? `Open cart, ${count} item${count === 1 ? "" : "s"}` : "Open cart"
+    );
+  }
   // An empty cart used to leave a live Checkout button that did nothing on
   // click. Disable it (CSS already dims :disabled buttons) and re-enable
   // it as soon as something is added.
