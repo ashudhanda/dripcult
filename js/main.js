@@ -236,7 +236,10 @@ try {
   cart = Array.isArray(stored)
     ? stored
         .filter((c) => c && Number.isFinite(c.qty))
-        .map((c) => ({ ...c, qty: Math.max(1, Math.floor(c.qty)) }))
+        // Trim the stored size too: the product page trims catalogue
+        // sizes before reporting the pick, so a stored " M " never
+        // matched the "M" addToCart looks up and duplicated the row.
+        .map((c) => ({ ...c, size: String(c.size).trim(), qty: Math.max(1, Math.floor(c.qty)) }))
         // Merge duplicate rows for the same product+size: addToCart never
         // creates them, but a hand-edited cart can hold two rows for one
         // item, which rendered as two drawer lines and two order lines.
@@ -256,7 +259,11 @@ try {
 // string), so a catalogue written with numeric sizes (28 instead of "28")
 // made every size unorderable after the first button click.
 function sizeInCatalogue(p, size) {
-  return Array.isArray(p.sizes) && p.sizes.some((s) => String(s) === String(size));
+  // Trim both sides: the product page trims catalogue sizes before
+  // building its buttons, so a hand-edited " M " in products.js reported
+  // back as "M" and this check rejected it — Add to Cart silently did
+  // nothing for that product.
+  return Array.isArray(p.sizes) && p.sizes.some((s) => String(s).trim() === String(size).trim());
 }
 function cartEntryProduct(c) {
   const p = PRODUCTS.find((x) => x.id === c.id);
@@ -273,6 +280,7 @@ function addToCart(id, size) {
   // that renderCart and checkout would silently skip.
   const product = PRODUCTS.find((x) => x.id === id);
   if (!product || !sizeInCatalogue(product, size)) return;
+  size = String(size).trim();
   const found = cart.find((c) => c.id === id && c.size === size);
   if (found) found.qty += 1;
   else cart.push({ id, size, qty: 1 });
