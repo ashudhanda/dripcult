@@ -491,8 +491,12 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   // window.open returns null when the popup is blocked — without a
   // fallback the click silently does nothing, so navigate in the same tab.
+  // Sever opener on the popup so the opened page cannot script this tab
+  // (passing "noopener" instead would make window.open return null even
+  // on success and break the blocked-popup detection above).
   const win = window.open(waUrl, "_blank");
-  if (!win) window.location.href = waUrl;
+  if (win) win.opener = null;
+  else window.location.href = waUrl;
 });
 
 renderCart();
