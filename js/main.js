@@ -236,6 +236,10 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ==================== CART LOGIC ==================== */
+// Nothing capped quantity: a hand-edited stored qty (or a stuck +
+// button) could push a row to thousands, and the drawer total and
+// WhatsApp order happily quoted it. 99 of one size is plenty.
+const MAX_QTY = 99;
 let cart = [];
 // Wrapped in a function so the cross-tab/bfcache sync below can re-read
 // storage through exactly the same normalisation as the first load.
@@ -264,13 +268,13 @@ try {
         // Trim the stored size too: the product page trims catalogue
         // sizes before reporting the pick, so a stored " M " never
         // matched the "M" addToCart looks up and duplicated the row.
-        .map((c) => ({ id: Number(c.id), size: String(c.size).trim(), qty: Math.max(1, Math.floor(Number(c.qty))) }))
+        .map((c) => ({ id: Number(c.id), size: String(c.size).trim(), qty: Math.min(MAX_QTY, Math.max(1, Math.floor(Number(c.qty)))) }))
         // Merge duplicate rows for the same product+size: addToCart never
         // creates them, but a hand-edited cart can hold two rows for one
         // item, which rendered as two drawer lines and two order lines.
         .reduce((acc, c) => {
           const found = acc.find((x) => x.id === c.id && x.size === c.size);
-          if (found) found.qty += c.qty;
+          if (found) found.qty = Math.min(MAX_QTY, found.qty + c.qty);
           else acc.push(c);
           return acc;
         }, [])
@@ -332,7 +336,7 @@ function addToCart(id, size) {
   if (!product || !sizeInCatalogue(product, size)) return;
   size = String(size).trim();
   const found = cart.find((c) => c.id === id && c.size === size);
-  if (found) found.qty += 1;
+  if (found) found.qty = Math.min(MAX_QTY, found.qty + 1);
   else cart.push({ id, size, qty: 1 });
   saveCart();
   openCart(true);
@@ -441,7 +445,7 @@ function renderCart() {
     b.addEventListener("click", () => {
       const i = +b.dataset.i;
       const delta = +b.dataset.qty;
-      cart[i].qty += delta;
+      cart[i].qty = Math.min(MAX_QTY, cart[i].qty + delta);
       if (cart[i].qty <= 0) cart.splice(i, 1);
       saveCart();
       refocusCart("qty", i, delta);
