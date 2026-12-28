@@ -249,11 +249,22 @@ try {
   // non-number) would otherwise show a wrong count or a negative total.
   cart = Array.isArray(stored)
     ? stored
-        .filter((c) => c && Number.isFinite(c.qty))
+        // Hand-edited rows can carry the id/qty as strings ("1", "2"):
+        // the string id never matched a catalogue id and the string qty
+        // got the whole row dropped, so coerce both. Rows with no real
+        // id or a missing/blank size are junk — String(undefined) used
+        // to turn a missing size into a literal "undefined" size that
+        // then sat in storage forever as a stale entry.
+        .filter((c) => c && typeof c === "object" &&
+          (typeof c.id === "number" || typeof c.id === "string") &&
+          String(c.id).trim() !== "" && Number.isFinite(Number(c.id)) &&
+          (typeof c.qty === "number" || typeof c.qty === "string") &&
+          Number.isFinite(Number(c.qty)) &&
+          c.size != null && String(c.size).trim() !== "")
         // Trim the stored size too: the product page trims catalogue
         // sizes before reporting the pick, so a stored " M " never
         // matched the "M" addToCart looks up and duplicated the row.
-        .map((c) => ({ ...c, size: String(c.size).trim(), qty: Math.max(1, Math.floor(c.qty)) }))
+        .map((c) => ({ id: Number(c.id), size: String(c.size).trim(), qty: Math.max(1, Math.floor(Number(c.qty))) }))
         // Merge duplicate rows for the same product+size: addToCart never
         // creates them, but a hand-edited cart can hold two rows for one
         // item, which rendered as two drawer lines and two order lines.
