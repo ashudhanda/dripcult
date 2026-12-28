@@ -666,8 +666,12 @@ if (shopGrid) {
       syncFilterPressed();
       renderGrid(b.dataset.filter);
       // Keep the URL in sync so a refresh or a shared link re-opens the
-      // same filter instead of silently falling back to "All".
-      history.replaceState(null, "", `?cat=${b.dataset.filter}`);
+      // same filter instead of silently falling back to "All". Only the
+      // cat param changes — rebuilding the URL from scratch dropped any
+      // other params (utm tags on a shared link) and the hash.
+      const urlParams = new URLSearchParams(location.search);
+      urlParams.set("cat", b.dataset.filter);
+      history.replaceState(null, "", `?${urlParams}${location.hash}`);
     });
   });
   syncFilterPressed();
