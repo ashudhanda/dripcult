@@ -45,6 +45,10 @@ const mrpOf = (p) => {
 // hand — a stray <, & or " in a name used to break the markup (or an
 // attribute) wherever it was interpolated into innerHTML. Escape for both
 // text and attribute contexts before interpolating.
+// A product added without a name/desc (half-finished catalogue entry)
+// rendered a literal "undefined" on the card, product page, cart and
+// WhatsApp order. Fall back to a plain placeholder instead.
+const nameOf = (p) => (p && typeof p.name === "string" && p.name.trim() ? p.name : "Unnamed product");
 const esc = (v) =>
   String(v)
     .replace(/&/g, "&amp;")
@@ -422,25 +426,25 @@ function renderCart() {
       // named after the product so the missing image is still identifiable.
       const images = cleanImages(p);
       const imgHtml = images[0]
-        ? `<img src="${esc(imgSrc(images[0]))}" alt="${esc(p.name)}" onerror="imgFail(this)">`
+        ? `<img src="${esc(imgSrc(images[0]))}" alt="${esc(nameOf(p))}" onerror="imgFail(this)">`
         : "";
       // c.size comes from localStorage, not products.js — a hand-edited
       // value with < or " used to inject markup into the drawer.
       return `
       <div class="cart-item">
-        <div class="ci-img ph-wrap" data-label="${esc(p.name)}">
+        <div class="ci-img ph-wrap" data-label="${esc(nameOf(p))}">
           ${imgHtml}
         </div>
         <div>
-          <h4>${esc(p.name)}</h4>
+          <h4>${esc(nameOf(p))}</h4>
           <p class="ci-meta">Size: ${esc(c.size)} · ${fmt(p.price)}</p>
           <div class="qty-row">
-            <button class="qty-btn" data-qty="-1" data-i="${i}" aria-label="Decrease quantity of ${esc(p.name)}">−</button>
+            <button class="qty-btn" data-qty="-1" data-i="${i}" aria-label="Decrease quantity of ${esc(nameOf(p))}">−</button>
             <span>${c.qty}</span>
-            <button class="qty-btn" data-qty="1" data-i="${i}" aria-label="Increase quantity of ${esc(p.name)}">+</button>
+            <button class="qty-btn" data-qty="1" data-i="${i}" aria-label="Increase quantity of ${esc(nameOf(p))}">+</button>
           </div>
         </div>
-        <button class="ci-remove" data-remove="${i}" aria-label="Remove ${esc(p.name)} from cart">Remove</button>
+        <button class="ci-remove" data-remove="${i}" aria-label="Remove ${esc(nameOf(p))} from cart">Remove</button>
       </div>`;
     })
     .join("");
@@ -476,7 +480,7 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
       const p = cartEntryProduct(c);
       if (!p) return null;
       total += priceOf(p) * c.qty;
-      return `• ${p.name} (${c.size}) x${c.qty} — ${fmt(priceOf(p) * c.qty)}`;
+      return `• ${nameOf(p)} (${c.size}) x${c.qty} — ${fmt(priceOf(p) * c.qty)}`;
     })
     .filter(Boolean);
   if (!lines.length) {
@@ -515,7 +519,7 @@ function productCard(p) {
   // The cart drawer escapes its image src; the card did not, so an image
   // name containing a quote broke out of the src attribute here.
   const imgHtml = images[0]
-    ? `<img src="${esc(imgSrc(images[0]))}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">`
+    ? `<img src="${esc(imgSrc(images[0]))}" alt="${esc(nameOf(p))}" loading="lazy" onerror="imgFail(this)">`
     : "";
   // A missing tag rendered as a literal "undefined" pill; image names land
   // in data-* attributes, so escape them like every other interpolation.
@@ -528,12 +532,12 @@ function productCard(p) {
   // any filename; esc() makes it attribute-safe.
   return `
   <a class="card" href="product.html?id=${encodeURIComponent(p.id)}" data-images="${esc(JSON.stringify(images))}">
-    <div class="card-img ph-wrap" data-label="${esc(images[0] ? images[0] + ".jpg" : p.name)}">
+    <div class="card-img ph-wrap" data-label="${esc(images[0] ? images[0] + ".jpg" : nameOf(p))}">
       ${imgHtml}
       ${tagHtml}
     </div>
     <div class="card-info">
-      <h4>${esc(p.name)}</h4>
+      <h4>${esc(nameOf(p))}</h4>
       <div class="price-row">
         <span class="price">${fmt(p.price)}</span>
         ${discountHtml}
@@ -736,17 +740,17 @@ if (productPage && !product) {
   )];
   let selectedSize = sizes[1] || sizes[0] || null;
 
-  document.title = `${p.name} — DRIPCULT`;
-  document.getElementById("crumbName").textContent = p.name;
-  document.getElementById("pName").textContent = p.name;
+  document.title = `${nameOf(p)} — DRIPCULT`;
+  document.getElementById("crumbName").textContent = nameOf(p);
+  document.getElementById("pName").textContent = nameOf(p);
   // The gallery image had a generic "Product image" alt in HTML; give
   // screen readers the actual product name instead.
-  document.getElementById("mainImg").alt = p.name;
+  document.getElementById("mainImg").alt = nameOf(p);
   document.getElementById("pPrice").textContent = fmt(p.price);
   const hasDiscount = mrpOf(p) > priceOf(p);
   document.getElementById("pMrp").textContent = hasDiscount ? fmt(p.mrp) : "";
   document.getElementById("pOff").textContent = hasDiscount ? offPct(p) + "% off" : "";
-  document.getElementById("pDesc").textContent = p.desc;
+  document.getElementById("pDesc").textContent = typeof p.desc === "string" ? p.desc : "";
   // The "Fabric & Fit" line was hard-coded in HTML, so every product —
   // cargos, sneakers included — claimed "Model is wearing size M".
   // Use the product's own fit note, falling back to the old line.
@@ -801,7 +805,7 @@ if (productPage && !product) {
   if (galleryImages.length) setMain(galleryImages[0]);
   else {
     mainWrap.classList.add("ph");
-    mainWrap.dataset.label = p.name;
+    mainWrap.dataset.label = nameOf(p);
     mainImg.style.display = "none";
   }
 
@@ -846,8 +850,8 @@ if (productPage && !product) {
     `https://wa.me/${WHATSAPP_NUMBER}?text=` +
     encodeURIComponent(
       size
-        ? `Hi DRIPCULT! I want to order: ${p.name} (Size ${size}) — ${fmt(p.price)}`
-        : `Hi DRIPCULT! I want to order: ${p.name} — ${fmt(p.price)}`
+        ? `Hi DRIPCULT! I want to order: ${nameOf(p)} (Size ${size}) — ${fmt(p.price)}`
+        : `Hi DRIPCULT! I want to order: ${nameOf(p)} — ${fmt(p.price)}`
     );
   document.getElementById("waBtn").href = waOrderUrl(selectedSize);
 
