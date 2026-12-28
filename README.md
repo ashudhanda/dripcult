@@ -44,7 +44,8 @@ Har product ki 4 images, naming EXACT ye honi chahiye:
 5. `fit` me us product ka fit note likho — product page ka "Fabric & Fit" section yahi dikhata hai.
 6. Shop page ka piece count aur discount badge apne aap update ho jate hain — kuch hard-code nahi karna.
 7. Naam/tag me `<`, `&` ya `"` ho to bhi safe hai — `js/main.js` unhe HTML me daalne se pehle escape karta hai. Image ke naam me space ya `#` ho to bhi URL encode ho jata hai, aur comma wala naam bhi card cycler ko confuse nahi karta.
-8. Price/MRP galti se negative ya text likh diya to site use ₹0 maan leti hai — total kabhi negative nahi hoga aur discount badge 0–100% ke andar rehta hai. Decimal price (`799.50`) nearest rupee me round ho jati hai, taaki card, cart total aur WhatsApp order hamesha ek hi rakam dikhayein. `images` list me blank/null entry aa jaye to wo ignore ho jati hai (broken image nahi dikhti), aur `category`/`tag` me case ya extra space (`"Tshirts"`, `" tshirts "`) ho to bhi product apne filter me dikhta hai.
+8. Product ka `name`/`desc` likhna bhool jao to site "undefined" nahi dikhati — naam ki jagah "Unnamed product" aata hai.
+9. Price/MRP galti se negative ya text likh diya to site use ₹0 maan leti hai — total kabhi negative nahi hoga aur discount badge 0–100% ke andar rehta hai. Decimal price (`799.50`) nearest rupee me round ho jati hai, taaki card, cart total aur WhatsApp order hamesha ek hi rakam dikhayein. `images` list me blank/null entry aa jaye to wo ignore ho jati hai (broken image nahi dikhti), aur `category`/`tag` me case ya extra space (`"Tshirts"`, `" tshirts "`) ho to bhi product apne filter me dikhta hai.
 
 ## ⚙️ Customize karna
 
@@ -61,20 +62,20 @@ Navbar me right side ☀️ / 🌙 button — dark ↔ light. User ki choice loc
 
 - Fully mobile responsive (2-col grid, fullscreen menu, sticky add-to-cart bar)
 - GSAP hero entrance animation (scrolling native hai, koi smooth-scroll library nahi)
-- Cart (localStorage) + WhatsApp checkout — catalogue se hata diye gaye product ki stale cart entry checkout par purge ho jati hai (dead click nahi); khali cart par Checkout button disable rehta hai; cart count aur Checkout button sirf catalogue me maujood products ginte hain (stale entries badge/count nahi badhati)
+- Cart (localStorage) + WhatsApp checkout — catalogue se hata diye gaye product ki stale cart entry checkout par purge ho jati hai (dead click nahi); khali cart par Checkout button disable rehta hai; cart count aur Checkout button sirf catalogue me maujood products ginte hain (stale entries badge/count nahi badhati); ek size ki quantity 99 par capped hai, aur stored cart me id/qty string me ho to bhi row reload par bach jati hai (bina size wali junk row hat jati hai)
 - Shop page filters (category-wise) — koi filter match na kare to "No products in this category yet." dikhta hai, catalogue khali ho to hi "No products yet."; filter aur size button groups labelled hain, filter buttons par static aria-pressed bhi hai (JS use sync rakhta hai)
 - Homepage "Shop By Category" tiles paanchon categories cover karte hain (tees, shirts, bottoms, hoodies, footwear); footer Shop list bhi wahi paanch dikhata hai
 - Cart drawer me qty +/− ya Remove dabane ke baad keyboard focus wahi rehta hai (re-render ke baad equivalent control par wapas); theme toggle button batata hai kis theme par switch hoga; product gallery zoom prefers-reduced-motion ka samman karta hai
 - Product page: 4-image gallery (active thumbnail `aria-current` se announce hota hai), size selector, WhatsApp order button; jis product ki koi image na ho uska gallery placeholder dikhata hai; gallery image ka src JS set karta hai; bina image wale product ka cart/card placeholder product ka naam dikhata hai
 - Cart drawer aur mobile menu layered overlays hain — Escape sirf upar wali layer band karta hai, aur body scroll lock dono me se koi ek khula ho to bhi bana rehta hai; band mobile menu tab order me nahi aata. Khula cart drawer Tab ko apne andar hi rakhta hai — drawer ke khaali hisse par click karke focus page par gir jaye to bhi Tab wapas drawer me aa jata hai
 - Card par hover ya keyboard focus — dono image cycle chalate hain, aur ek ke hatne se dusra band nahi hota
-- Cart aur theme doosre tab me badle to is tab me bhi sync ho jate hain (back/forward cache se page wapas aaye tab bhi); cart button ka label item count bhi batata hai, taaki screen reader ko count sunai de
+- Cart aur theme doosre tab me badle to is tab me bhi sync ho jate hain (back/forward cache se page wapas aaye tab bhi; doosre tab me storage clear ho jaye to bhi ye tab default theme aur khali cart par aa jata hai); cart button ka label item count bhi batata hai, taaki screen reader ko count sunai de
 - Shop page GSAP load nahi karta (waha kuch animate nahi hota) — GSAP sirf homepage hero aur product gallery zoom ke liye hai
 - Image missing ho toh graceful placeholder
 
 ## 🔗 Shop filters (deep links)
 
-Shop page ko pre-filtered khola ja sakta hai: `shop.html?cat=tshirts` (ya `shirts`, `bottoms`, `hoodies`, `footwear`). `shop.html?cat=new` sirf "New Drop" tag wale products dikhata hai — navbar ka New Drop link yahi use karta hai. Category ki value `js/products.js` ke `category` field se match karni chahiye; koi galat/unknown value ho to page "All" dikhata hai.
+Shop page ko pre-filtered khola ja sakta hai: `shop.html?cat=tshirts` (ya `shirts`, `bottoms`, `hoodies`, `footwear`). `shop.html?cat=new` sirf "New Drop" tag wale products dikhata hai — navbar ka New Drop link yahi use karta hai. Category ki value `js/products.js` ke `category` field se match karni chahiye; koi galat/unknown value ho to page "All" dikhata hai. Value ke case ya aas-paas ke space se farak nahi padta (`?cat=TShirts` bhi chalega), aur filter badalne par URL ke baaki params (utm waghera) aur hash bane rehte hain.
 
 ## 🌐 Deploy (FREE)
 
