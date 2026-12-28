@@ -289,9 +289,14 @@ loadCart();
 // cache after the cart changed elsewhere. Re-read storage on both
 // signals; renderCart/updateThemeIcons make the change visible.
 window.addEventListener("storage", (e) => {
-  if (e.key === "dripcult_cart") { loadCart(); renderCart(); }
-  if (e.key === "theme" && (e.newValue === "dark" || e.newValue === "light")) {
-    rootEl.setAttribute("data-theme", e.newValue);
+  // localStorage.clear() in another tab reports key === null, and
+  // removing the theme key reports newValue === null — both used to be
+  // ignored, leaving this tab on a theme/cart that no longer exists in
+  // storage (and its next add resurrected the cleared cart).
+  if (e.key === null || e.key === "dripcult_cart") { loadCart(); renderCart(); }
+  if (e.key === null || e.key === "theme") {
+    const t = e.key === "theme" ? e.newValue : storageGet("theme");
+    rootEl.setAttribute("data-theme", t === "light" ? "light" : "dark");
     updateThemeIcons();
   }
 });
