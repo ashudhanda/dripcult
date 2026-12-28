@@ -646,7 +646,10 @@ if (shopGrid) {
   };
 
   const params = new URLSearchParams(location.search);
-  let active = params.get("cat") || "all";
+  // A shared link typed as ?cat=TShirts (or with stray spaces) fell
+  // back to All even though the category exists — the catalogue side
+  // is already compared trimmed/lowercase, so do the same here.
+  let active = (params.get("cat") || "all").trim().toLowerCase();
   const btns = document.querySelectorAll(".filter-btn");
   const validCats = [...btns].map((b) => b.dataset.filter);
   if (!validCats.includes(active)) active = "all";
