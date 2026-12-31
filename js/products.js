@@ -122,8 +122,14 @@ function warnDuplicateIds() {
   const seen = new Set();
   const dupes = new Set();
   for (const p of PRODUCTS) {
-    if (seen.has(p.id)) dupes.add(p.id);
-    seen.add(p.id);
+    // Compare numerically: ids 1 and "1" are different Set entries but
+    // the same product to every lookup, so the old check missed that
+    // pair. A missing/non-numeric id is just as broken (its card links
+    // to ?id=undefined and opens nothing), so warn about it here too.
+    const id = Number(p && p.id);
+    if (!Number.isFinite(id)) { dupes.add(String(p && p.id)); continue; }
+    if (seen.has(id)) dupes.add(id);
+    seen.add(id);
   }
   if (dupes.size) {
     console.warn(
