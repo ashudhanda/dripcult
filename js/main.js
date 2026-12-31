@@ -48,7 +48,9 @@ const mrpOf = (p) => {
 // A product added without a name/desc (half-finished catalogue entry)
 // rendered a literal "undefined" on the card, product page, cart and
 // WhatsApp order. Fall back to a plain placeholder instead.
-const nameOf = (p) => (p && typeof p.name === "string" && p.name.trim() ? p.name : "Unnamed product");
+// Return the trimmed name too: "  Tee  " (stray spaces from hand-editing)
+// used to show padded on the card and in the WhatsApp order.
+const nameOf = (p) => (p && typeof p.name === "string" && p.name.trim() ? p.name.trim() : "Unnamed product");
 const esc = (v) =>
   String(v)
     .replace(/&/g, "&amp;")
