@@ -698,7 +698,10 @@ if (shopGrid) {
       // other params (utm tags on a shared link) and the hash.
       const urlParams = new URLSearchParams(location.search);
       urlParams.set("cat", b.dataset.filter);
-      history.replaceState(null, "", `?${urlParams}${location.hash}`);
+      // replaceState throws on file:// pages (README tells people to
+      // double-click index.html) — the filter itself already applied,
+      // so a failed URL sync should not surface as a console error.
+      try { history.replaceState(null, "", `?${urlParams}${location.hash}`); } catch (e) { /* opened from disk */ }
     });
   });
   syncFilterPressed();
