@@ -16,10 +16,13 @@ function storageSet(key, value) {
   try { localStorage.setItem(key, value); } catch (e) { /* storage unavailable — keep in-memory state */ }
 }
 
-// Whether the visitor asked for reduced motion — read once up here (the
-// gallery zoom in setMain needs it long before the hero-animation block
-// at the bottom of the file runs).
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Whether the visitor asked for reduced motion — kept as the live
+// MediaQueryList (the gallery zoom in setMain needs it long before the
+// hero-animation block at the bottom runs). Reading .matches at each
+// use means switching the OS setting mid-visit is honoured too, instead
+// of whatever it was when the page loaded.
+const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const reduceMotion = () => reduceMotionQuery.matches;
 
 // A missing or non-numeric price in products.js used to render "₹NaN"
 // on the card, product page and cart total; fall back to ₹0 instead.
@@ -569,7 +572,7 @@ function productCard(p) {
 function attachCardCycler(scope) {
   // Auto-cycling card images are motion too — visitors who asked for
   // reduced motion (hero/gallery already honour it) get a static card.
-  if (reduceMotion) return;
+  if (reduceMotion()) return;
   scope.querySelectorAll(".card[data-images]").forEach((card) => {
     const img = card.querySelector(".card-img img");
     const wrap = card.querySelector(".card-img");
@@ -797,7 +800,7 @@ if (productPage && !product) {
     mainImg.onerror = () => imgFail(mainImg);
     // The zoom runs even for visitors who asked for reduced motion — the
     // hero entrance above honours the preference but this one did not.
-    if (window.gsap && !reduceMotion) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
+    if (window.gsap && !reduceMotion()) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
   }
 
   // Image names and size labels are hand-edited in products.js, so
@@ -923,7 +926,7 @@ document.querySelectorAll(".news-form").forEach((form) => {
 });
 
 /* ==================== ANIMATIONS (sirf hero entrance — scroll simple/native hai) ==================== */
-if (!reduceMotion && window.gsap && document.querySelector(".hero-title")) {
+if (!reduceMotion() && window.gsap && document.querySelector(".hero-title")) {
   gsap.from(".hero-title span", { yPercent: 110, opacity: 0, duration: 1, stagger: 0.12, ease: "power4.out" });
   gsap.from(".hero-sub, .hero-cta", { y: 28, opacity: 0, duration: 0.8, delay: 0.45, stagger: 0.14, ease: "power3.out" });
   gsap.from(".hero-img", { x: 60, opacity: 0, duration: 1.1, delay: 0.3, ease: "power3.out" });
