@@ -37,15 +37,15 @@ Har product ki 4 images, naming EXACT ye honi chahiye:
 
 ## ➕ Naya product kaise add kare
 
-1. `js/products.js` me `PRODUCTS` array me ek entry add karo — `id` unique hona chahiye. Galti se id repeat ho jaye to browser console me warning aati hai (duplicate id wala card galat product kholta hai, isliye warning ko ignore mat karo).
+1. `js/products.js` me `PRODUCTS` array me ek entry add karo — `id` unique hona chahiye. Galti se id repeat ho jaye to browser console me warning aati hai (duplicate id wala card galat product kholta hai, isliye warning ko ignore mat karo). Id galti se string me likh diya (`"9"`) to bhi product page, cart aur order kaam karte hain — lekin `1` aur `"1"` ek hi id maane jayenge, warning wahi pakdegi. Id likhna bhool jao to bhi warning aati hai.
 2. `category` in me se ek ho: `tshirts`, `shirts`, `bottoms`, `hoodies`, `footwear` — shop filters se match karta hai, warna product sirf "All" me dikhega.
 3. `images/products/` me uski 4 images daalo: `<id>-front.jpg`, `<id>-back.jpg`, `<id>-model-front.jpg`, `<id>-model-back.jpg`.
 4. `sizes` zaroor do — tees/shirts/hoodies ke liye `S`–`XXL`, bottoms ke liye waist `28`–`36`, footwear ke liye `UK 6`–`UK 10`. Sizes string me likho (`"28"`); number me likh diye to bhi site unhe string maan kar order kar leti hai, aur duplicate/blank size apne aap hat jata hai. Size ke aas-paas galti se space aa jaye (`" M "`) to bhi add-to-cart kaam karta hai. Agar kisi product ki sizes list khaali ho to product page ke dono "Add to Cart" button disable ho jate hain (sizes aane par wapas enable).
 5. `fit` me us product ka fit note likho — product page ka "Fabric & Fit" section yahi dikhata hai.
 6. Shop page ka piece count aur discount badge apne aap update ho jate hain — kuch hard-code nahi karna.
 7. Naam/tag me `<`, `&` ya `"` ho to bhi safe hai — `js/main.js` unhe HTML me daalne se pehle escape karta hai. Image ke naam me space ya `#` ho to bhi URL encode ho jata hai, aur comma wala naam bhi card cycler ko confuse nahi karta.
-8. Product ka `name`/`desc` likhna bhool jao to site "undefined" nahi dikhati — naam ki jagah "Unnamed product" aata hai.
-9. Price/MRP galti se negative ya text likh diya to site use ₹0 maan leti hai — total kabhi negative nahi hoga aur discount badge 0–100% ke andar rehta hai. Decimal price (`799.50`) nearest rupee me round ho jati hai, taaki card, cart total aur WhatsApp order hamesha ek hi rakam dikhayein. `images` list me blank/null entry aa jaye to wo ignore ho jati hai (broken image nahi dikhti), aur `category`/`tag` me case ya extra space (`"Tshirts"`, `" tshirts "`) ho to bhi product apne filter me dikhta hai.
+8. Product ka `name`/`desc` likhna bhool jao to site "undefined" nahi dikhati — naam ki jagah "Unnamed product" aata hai. Naam/tag ke aas-paas extra space ho to trim ho jata hai; khaali tag ka empty pill nahi banta, aur khaali `fit` par default fit note dikhta hai.
+9. Price/MRP galti se negative ya text likh diya to site use ₹0 maan leti hai — total kabhi negative nahi hoga aur discount badge 0–100% ke andar rehta hai. Decimal price (`799.50`) nearest rupee me round ho jati hai, taaki card, cart total aur WhatsApp order hamesha ek hi rakam dikhayein. `images` list me blank/null entry aa jaye to wo ignore ho jati hai (broken image nahi dikhti), aur ek hi image naam do baar likh diya to duplicate thumbnail/cycle nahi hota, aur `category`/`tag` me case ya extra space (`"Tshirts"`, `" tshirts "`) ho to bhi product apne filter me dikhta hai.
 
 ## ⚙️ Customize karna
 
