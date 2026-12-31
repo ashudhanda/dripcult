@@ -540,7 +540,11 @@ function productCard(p) {
   // in data-* attributes, so escape them like every other interpolation.
   // With no images at all the placeholder shell is named after the product
   // instead of showing an empty label.
-  const tagHtml = p.tag ? `<span class="tag">${esc(p.tag)}</span>` : "";
+  // A blank/whitespace tag is truthy, so it rendered an empty pill on
+  // the card; a non-string tag printed "[object Object]". Only real
+  // text gets a pill, trimmed.
+  const tagText = typeof p.tag === "string" ? p.tag.trim() : "";
+  const tagHtml = tagText ? `<span class="tag">${esc(tagText)}</span>` : "";
   // The image list rides in data-images for the hover cycler. It used to
   // be comma-joined, so an image name containing a comma split into two
   // bogus names and the cycler swapped to broken images. JSON survives
@@ -770,7 +774,9 @@ if (productPage && !product) {
   // cargos, sneakers included — claimed "Model is wearing size M".
   // Use the product's own fit note, falling back to the old line.
   document.getElementById("pFit").textContent =
-    p.fit || "Oversized fit. Model is wearing size M.";
+    typeof p.fit === "string" && p.fit.trim()
+      ? p.fit.trim()
+      : "Oversized fit. Model is wearing size M.";
   document.getElementById("sPrice").textContent = fmt(p.price);
   document.getElementById("sMrp").textContent = hasDiscount ? fmt(p.mrp) : "";
 
