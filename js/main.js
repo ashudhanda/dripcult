@@ -41,6 +41,12 @@ const mrpOf = (p) => {
   const n = Number(p && p.mrp);
   return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
 };
+// Ids are hand-typed in products.js, so one can land as a string ("9").
+// Every lookup compared with === against a number (the ?id= param, the
+// stored cart), so that product's page said "not found" and Add to Cart
+// silently did nothing. Compare ids numerically everywhere.
+const idOf = (p) => Number(p && p.id);
+const findProduct = (id) => PRODUCTS.find((x) => idOf(x) === Number(id));
 // Product names/tags come from products.js, which the shop owner edits by
 // hand — a stray <, & or " in a name used to break the markup (or an
 // attribute) wherever it was interpolated into innerHTML. Escape for both
@@ -337,7 +343,7 @@ function sizeInCatalogue(p, size) {
   return Array.isArray(p.sizes) && p.sizes.some((s) => String(s).trim() === String(size).trim());
 }
 function cartEntryProduct(c) {
-  const p = PRODUCTS.find((x) => x.id === c.id);
+  const p = findProduct(c.id);
   return p && sizeInCatalogue(p, c.size) ? p : null;
 }
 
@@ -349,8 +355,9 @@ function saveCart() {
 function addToCart(id, size) {
   // Ignore unknown products/sizes instead of creating a dead cart entry
   // that renderCart and checkout would silently skip.
-  const product = PRODUCTS.find((x) => x.id === id);
+  const product = findProduct(id);
   if (!product || !sizeInCatalogue(product, size)) return;
+  id = idOf(product);
   size = String(size).trim();
   const found = cart.find((c) => c.id === id && c.size === size);
   if (found) found.qty = Math.min(MAX_QTY, found.qty + 1);
@@ -709,7 +716,7 @@ const productPage = document.getElementById("productPage");
 // not-found state with the buy actions disabled.
 const requestedId = productPage ? new URLSearchParams(location.search).get("id") : null;
 const product = productPage
-  ? PRODUCTS.find((x) => x.id === +requestedId) || (requestedId === null ? PRODUCTS[0] : undefined)
+  ? findProduct(requestedId) || (requestedId === null ? PRODUCTS[0] : undefined)
   : undefined;
 if (productPage && !product) {
   document.title = "Product not found — DRIPCULT";
@@ -869,8 +876,8 @@ if (productPage && !product) {
     String(x.category == null ? "" : x.category).trim().toLowerCase() ===
     String(p.category == null ? "" : p.category).trim().toLowerCase();
   const related = [
-    ...PRODUCTS.filter((x) => x.id !== p.id && sameCat(x)),
-    ...PRODUCTS.filter((x) => x.id !== p.id && !sameCat(x)),
+    ...PRODUCTS.filter((x) => idOf(x) !== idOf(p) && sameCat(x)),
+    ...PRODUCTS.filter((x) => idOf(x) !== idOf(p) && !sameCat(x)),
   ].slice(0, 6);
   const relatedRow = document.getElementById("relatedRow");
   relatedRow.innerHTML = related.map(productCard).join("");
