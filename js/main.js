@@ -65,10 +65,16 @@ const imgSrc = (name) =>
 // A blank or non-string entry in a product's images list (trailing comma
 // habits, a stray null) used to render a broken ".jpg"/"null.jpg" image
 // instead of the placeholder. Keep only real names, trimmed.
-const cleanImages = (p) =>
-  (Array.isArray(p && p.images) ? p.images : [])
-    .filter((n) => typeof n === "string" && n.trim())
-    .map((n) => n.trim());
+const cleanImages = (p) => [
+  // Dedupe too: a repeated name (copy-paste while adding a product)
+  // rendered the same thumbnail twice and made the hover cycler sit
+  // on one image for two seconds.
+  ...new Set(
+    (Array.isArray(p && p.images) ? p.images : [])
+      .filter((n) => typeof n === "string" && n.trim())
+      .map((n) => n.trim())
+  ),
+];
 // A missing or zero MRP used to produce NaN/Infinity in the "% off" badge,
 // and a price above MRP produced a negative discount. Clamp to a sane 0-100.
 // A non-numeric MRP ("abc") slipped past the old `p.mrp <= 0` check (NaN
